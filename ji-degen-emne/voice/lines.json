@@ -1,0 +1,14 @@
+{
+  "_note": "Kyrgyz narration, ElevenLabs voice «Жусуп Кыргыз» (voice_id Bh9UAT9q8DXHyT4conoC), model eleven_v3. One clip per line: out/voice/L<n>.mp3, placed at 'start' by voice.py → out/voice.wav. If a clip runs past its card, move the card times in film.js (CARDS) to the real lengths.",
+  "voice_id": "Bh9UAT9q8DXHyT4conoC",
+  "lines": [
+    { "id": "L1", "start": 0.3,  "card": "hook",    "text": "Жасалма интеллект деген эмне? Бир мүнөттө түшүндүрөм." },
+    { "id": "L2", "start": 5.3,  "card": "define",  "text": "ЖИ, башкача айтканда жасалма интеллект, адамдай ойлонуп, жооп берүүнү үйрөнгөн компьютер программасы." },
+    { "id": "L3", "start": 13.3, "card": "learn",   "text": "Ал миллиарддаган китептерди, сайттарды жана макалаларды окуп, сөздөрдүн ортосундагы байланышты үйрөнгөн." },
+    { "id": "L4", "start": 21.8, "card": "predict", "text": "Сиз суроо бергенде, ал эң ылайыктуу кийинки сөздү тандап, жоопту сөз-сөз менен түзөт." },
+    { "id": "L5", "start": 31.3, "card": "cando",   "text": "Ошентип ЖИ текст жазат, которот, сүрөт тартат, код жазат жана татаал нерсени түшүндүрөт." },
+    { "id": "L6", "start": 39.8, "card": "limits",  "text": "Бирок ЖИ адам эмес. Анын сезими жок, кээде жаңылышат. Ошондуктан маанилүү фактыны текшериңиз." },
+    { "id": "L7", "start": 48.3, "card": "helper",  "text": "ЖИ сиздин ордуңузга ойлобойт, ал сиздин жардамчыңыз." },
+    { "id": "L8", "start": 54.8, "card": "end",     "text": "Жазылып алыңыз. Кийинки сабакта ЖИ менен беш пайдалуу ишти көрсөтөм." }
+  ]
+}
