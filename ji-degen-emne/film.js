@@ -15,10 +15,10 @@
     { t0: 31,   t1: 39.5, kind: 'cando',   pk: 'yellow', n: 3 },
     { t0: 39.5, t1: 48,   kind: 'limits',  pk: 'ink',    n: 4 },
     { t0: 48,   t1: 54.5, kind: 'helper',  pk: 'navy',   n: 5 },
-    { t0: 54.5, t1: 60,   kind: 'end',     pk: 'yellow' },
+    { t0: 54.5, t1: 61,   kind: 'end',     pk: 'yellow' },
   ];
   const NT = 6;   // HUD ticks: the six lesson cards
-  const DUR = 60;
+  const DUR = 61;
   const TRANS = ['rows', 'cols', 'rows', 'cols', 'rows', 'cols', 'rows', 'cols'];
   const TW = 0.2;
 
