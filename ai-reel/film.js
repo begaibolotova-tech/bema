@@ -423,4 +423,5 @@
   window.DUR = DUR; window.EV = EV; window.CARDS = CARDS.map((c) => ({ t0: c.t0, t1: c.t1, kind: c.kind, pk: c.pk }));
   window.render = (t) => frame(clamp(t, 0, DUR - 1e-4));
   window.TEXTS = () => TX;
+  window.PICTO = PICTO; window.colorsOf = colors; window.ITEMS = ITEMS;   // shared with the cover page
 })();
