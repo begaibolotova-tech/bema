@@ -100,6 +100,7 @@ for e in EV:
     elif ty == 'alert':
         for k, f in enumerate([880, 660]): tt = t_(0.14); put(fx, 0.18 * np.sin(2 * np.pi * f * tt) * np.minimum(1, (0.14 - tt) / 0.02) * np.minimum(1, tt / 0.005), t + k * 0.16)
     elif ty == 'stamp': put(fx, S.thump(0.8, 58), t); put(fx, S.clack(0.8, 0.3), t)
+    elif ty == "bell": put(fx, bell(84 + (e.get("k", 0) % 2) * 4, 1.0, 0.3), t, pan=-0.2 + 0.4 * (e.get("k", 0) % 2))
 
 # ── master ──
 music = np.stack([S.compress(music[:, c], thr=.3, ratio=2.5) for c in range(2)], 1)
@@ -109,8 +110,10 @@ if os.path.exists(vo):                                          # narration late
     v, vsr = sf.read(vo, always_2d=True); v = v.mean(1)
     if vsr != SR: raise SystemExit(f'voice.wav must be {SR} Hz')
     v = np.pad(v, (0, max(0, N - len(v))))[:N]
-    envv = np.convolve(np.abs(v), np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same'); duck = 1 - 0.6 * np.clip(envv / (envv.max() * 0.25 + 1e-9), 0, 1)
-    mix = mix * duck[:, None] + np.stack([v, v], 1) * 1.6
+    envv = np.convolve(np.abs(v), np.ones(int(0.3 * SR)) / int(0.3 * SR), 'same'); duck = 1 - 0.6 * np.clip(envv / (envv.max() * 0.2 + 1e-9), 0, 1)
+    rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-12
+    act = np.abs(v) > 0.02; vg = 2.4 * rms(mix[act].mean(1)) / rms(v[act])     # voice ≈ 8 dB over the unducked music, 16 dB over the ducked
+    mix = mix * duck[:, None] + np.stack([v, v], 1) * vg
 mix = np.stack([S.limit(mix[:, c] / (np.abs(mix).max() + 1e-9) * 0.95, ceil=.89) for c in range(2)], 1)
 mix = mix[: int(DUR * SR)]
 fade = int(0.4 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]

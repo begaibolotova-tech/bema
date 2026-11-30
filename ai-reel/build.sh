@@ -4,7 +4,8 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd); LIB=${LIB:-/home/user/lemomo-ai/lemo-opuscar}; export LIB
 cd "$LIB"
 node core/render/events.mjs "$HERE" --size 1080x1920
-"$LIB/.venv/bin/python" "$HERE/mix.py"                       # + out/voice.wav if present (narration ducks the music)
+[ -d "$HERE/out/voice" ] && "$LIB/.venv/bin/python" "$HERE/voice.py"         # ElevenLabs clips → out/voice.wav
+"$LIB/.venv/bin/python" "$HERE/mix.py"                       # music ducks under out/voice.wav
 node core/render/video.mjs "$HERE" --size 1080x1920 --fps 24 --workers 4 --out "$HERE/out/video.mp4"
 node core/render/readcheck.mjs "$HERE" --size 1080x1920 --step 0.05 | grep -v '^OK' || true
 cd "$HERE/out"

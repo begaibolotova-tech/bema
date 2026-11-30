@@ -18,8 +18,8 @@
   ITEMS.forEach((it, i) => CARDS.push({ t0: 6 + i * 8, t1: 14 + i * 8, kind: 'item', i, pk: it.pk, it }));
   CARDS.push({ t0: 46, t1: 49, kind: 'wall', pk: 'ink' });
   CARDS.push({ t0: 49, t1: 54, kind: 'check', pk: 'ink' });
-  CARDS.push({ t0: 54, t1: 60, kind: 'end', pk: 'yellow' });
-  const DUR = 60;
+  CARDS.push({ t0: 54, t1: 61, kind: 'end', pk: 'yellow' });
+  const DUR = 61;
   const TRANS = ['rows', 'cols', 'rows', 'cols', 'rows', 'cols', 'rows', 'cols'];   // one per boundary, rotating
   const TW = 0.2;   // half-width of a grid transition around the cut
 
