@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Inter Display Black"; src: url(fonts/InterDisplay-Black.otf); }
+html,body { margin:0; background:#000; overflow:hidden; }
+canvas { display:block; width:1080px; height:1080px; }
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script src="engine.js"></script>
+<script>
+// Profile picture for the channel (1080×1080, Instagram crops a circle). render(k) draws variant k.
+// The channel mark from the series: a cream chat bubble saying «ЖИ», the yellow sparkle; the grid pattern only at the rim.
+const { PAL, CREAM } = G, ctx = document.getElementById('c').getContext('2d'), C = 540;
+const V = [
+  { bg: 'ink',  bubble: CREAM, text: PAL.ink.t[2], ring: PAL.yellow.t[2] },
+  { bg: 'teal', bubble: CREAM, text: PAL.teal.t[0], ring: PAL.yellow.t[2] },
+  { bg: 'yellow', bubble: PAL.ink.t[2], text: PAL.yellow.t[2], ring: PAL.ink.t[2], spark: PAL.coral.t[1] },
+];
+function avatar(k) {
+  const v = V[k], P = PAL[v.bg];
+  ctx.fillStyle = P.t[2]; ctx.fillRect(0, 0, 1080, 1080);
+  // pattern only at the rim, the centre a clean disc
+  ctx.save(); ctx.globalAlpha = 0.9; G.drawPattern(ctx, G.pattern(v.bg, 91 + k, { spread: 0.45, density: 0.55, set: 'ai' }), (j) => (j % 2 ? 1 : -1) * 60 + j * 41); ctx.restore();
+  G.disc(ctx, C, C, 455, P.t[2]);
+  G.ring(ctx, C, C, 440, 16, v.ring);
+  G.disc(ctx, C, C, 405, v.bg === 'yellow' ? P.t[3] : P.t[3]);
+  // bubble with «ЖИ»
+  const bx = C - 20, by = C + 30;
+  G.bubble(ctx, bx, by, 560, 400, v.bubble, 1);
+  ctx.save(); ctx.font = '290px "Inter Display Black"'; ctx.letterSpacing = '-8px'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = v.text; ctx.fillText('ЖИ', bx + 4, by + 104); ctx.restore();
+  // the sparkle, the channel's one warm accent
+  const sp = v.spark || PAL.yellow.t[2];
+  G.spark(ctx, C + 255, C - 230, 150, sp); G.spark(ctx, C + 375, C - 75, 46, sp); G.spark(ctx, C + 120, C - 345, 38, sp);
+}
+window.DUR = V.length; window.render = (t) => avatar(Math.min(V.length - 1, Math.floor(t + 1e-6)));
+document.fonts.load('40px "Inter Display Black"', 'ЖИ').then(() => { render(0); window.READY = true; });
+</script>
+</body></html>
