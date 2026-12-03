@@ -6,6 +6,7 @@ import {
   interpolate,
   random,
   Sequence,
+  Still,
   spring,
   useCurrentFrame,
   useVideoConfig,
@@ -21,6 +22,41 @@ const ACCENT = "#ffd166";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ramp = (f: number, a: number, b: number, from = 0, to = 1) =>
   interpolate(f, [a, b], [from, to], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+
+
+type Lang = "ru" | "en";
+const TXT = {
+  ru: {
+    hook: "Что будет, если ЛУНА исчезнет прямо сейчас?",
+    sec: "с", dec: ",",
+    s2: ["0 секунд", "1,3 секунды — ничего", "Столько свет летит от Луны до Земли. Только потом ты заметишь пропажу."],
+    s3: ["1 секунда", "Ночи станут в сотни раз темнее", "Полнолуние светит в сотни раз ярче всех звёзд вместе."],
+    tideLabel: "{t.tideLabel}",
+    s4: ["Через несколько часов", "Приливы — примерно в 3 раза слабее", "Останутся только слабые солнечные приливы."],
+    s5: ["Через несколько недель", "Животные собьются с ритма", "Кораллы, черепахи и многие рыбы размножаются по лунному календарю."],
+    dayLabel: "{t.dayLabel}",
+    s6: ["Тысячи лет", "Сутки перестанут удлиняться", "Луна тормозит вращение Земли. Без неё торможение почти прекратится."],
+    s7: ["Миллионы лет", "Но самое страшное — ось Земли", "Луна держит наклон оси около 23,4°. Без неё ось и климат начнут сильно качаться."],
+    s8: ["Луна — стабилизатор нашей планеты", "Не просто украшение неба."],
+    sub: "ПОДПИШИСЬ", next: "Что исчезнет следующим?",
+  },
+  en: {
+    hook: "What if the MOON disappeared right now?",
+    sec: "s", dec: ".",
+    s2: ["0 seconds", "1.3 seconds — nothing", "That's how long moonlight takes to reach Earth. Only then would you notice."],
+    s3: ["1 second", "Nights get hundreds of times darker", "A full Moon is hundreds of times brighter than all the stars combined."],
+    tideLabel: "tide with the Moon",
+    s4: ["A few hours later", "Tides get about 3× weaker", "Only the weak tides from the Sun remain."],
+    s5: ["A few weeks later", "Animals lose their rhythm", "Corals, turtles and many fish breed by the lunar calendar."],
+    dayLabel: "+2 ms per century → ≈ 0",
+    s6: ["Thousands of years", "Days stop getting longer", "The Moon slows Earth's spin. Without it, the slowdown almost stops."],
+    s7: ["Millions of years", "But the scariest part — Earth's axis", "The Moon holds Earth's tilt near 23.4°. Without it, the axis and climate start to wobble."],
+    s8: ["The Moon keeps our planet stable", "Not just a pretty light in the sky."],
+    sub: "SUBSCRIBE", next: "What disappears next?",
+  },
+};
+const LangCtx = React.createContext<Lang>("ru");
+const useT = () => TXT[React.useContext(LangCtx)];
 
 /* ---------------- shared visuals ---------------- */
 
@@ -275,6 +311,7 @@ const Space: React.FC<{ children: React.ReactNode; dim?: number }> = ({ children
 /* ---------------- scenes ---------------- */
 
 const S1Hook: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   const vanish = ramp(f, 95, 115);
   const flash = interpolate(f, [95, 102, 120], [0, 0.9, 0], clamp);
@@ -282,17 +319,18 @@ const S1Hook: React.FC = () => {
     <Space>
       <Moon size={640 * (1 - vanish * 0.3)} x={W / 2} y={1200} opacity={1 - vanish} glow={1 + flash * 2} />
       <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
-      <Caption title="Что будет, если ЛУНА исчезнет прямо сейчас?" top={260} />
+      <Caption title={t.hook} top={260} />
     </Space>
   );
 };
 
 const S2Light: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
-  const t = ramp(f, 30, 30 + 1.3 * FPS * 2.5); // slowed for visibility
-  const seconds = (t * 1.3).toFixed(1).replace(".", ",");
+  const p = ramp(f, 30, 30 + 1.3 * FPS * 2.5); // slowed for visibility
+  const seconds = (p * 1.3).toFixed(1).replace(".", t.dec);
   const moonGone = f > 30;
-  const beamY = interpolate(t, [0, 1], [1080, 1640]);
+  const beamY = interpolate(p, [0, 1], [1080, 1640]);
   return (
     <Space>
       <Moon size={220} x={W / 2} y={1040} opacity={moonGone ? 0.12 : 1} />
@@ -305,7 +343,7 @@ const S2Light: React.FC = () => {
           height: Math.max(0, beamY - 1150),
           background: `linear-gradient(${ACCENT}00, ${ACCENT})`,
           borderRadius: 6,
-          opacity: t < 1 ? 1 : 0.3,
+          opacity: p < 1 ? 1 : 0.3,
         }}
       />
       <Earth size={360} x={W / 2} y={1760} spin={f / 300} />
@@ -320,14 +358,15 @@ const S2Light: React.FC = () => {
           color: ACCENT,
         }}
       >
-        {seconds} с
+        {seconds} {t.sec}
       </div>
-      <Caption step="0 секунд" title="1,3 секунды — ничего" body="Столько свет летит от Луны до Земли. Только потом ты заметишь пропажу." />
+      <Caption step={t.s2[0]} title={t.s2[1]} body={t.s2[2]} />
     </Space>
   );
 };
 
 const S3Night: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   const dark = ramp(f, 40, 130);
   return (
@@ -352,12 +391,13 @@ const S3Night: React.FC = () => {
       <div style={{ position: "absolute", top: 1560, left: 300, fontSize: 90, fontFamily: EMOJI, opacity: 1 - dark * 0.85 }}>
         🌲🏡🌲
       </div>
-      <Caption step="1 секунда" title="Ночи станут в сотни раз темнее" body="Полнолуние светит в сотни раз ярче всех звёзд вместе." />
+      <Caption step={t.s3[0]} title={t.s3[1]} body={t.s3[2]} />
     </AbsoluteFill>
   );
 };
 
 const S4Tides: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   const k = ramp(f, 40, 150);
   const level = interpolate(k, [0, 1], [1180, 1420]);
@@ -380,14 +420,15 @@ const S4Tides: React.FC = () => {
         <line x1={60} x2={W - 60} y1={1180} y2={1180} stroke={ACCENT} strokeWidth={4} strokeDasharray="16 14" />
       </svg>
       <div style={{ position: "absolute", top: 1110, left: 70, fontFamily: FONT, fontSize: 40, color: ACCENT, fontWeight: 700 }}>
-        прилив с Луной
+        {t.tideLabel}
       </div>
-      <Caption step="Через несколько часов" title="Приливы — примерно в 3 раза слабее" body="Останутся только слабые солнечные приливы." />
+      <Caption step={t.s4[0]} title={t.s4[1]} body={t.s4[2]} />
     </Space>
   );
 };
 
 const S5Animals: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const icons = ["🐢", "🪸", "🐟", "🦀"];
@@ -419,12 +460,13 @@ const S5Animals: React.FC = () => {
           </div>
         ))}
       </div>
-      <Caption step="Через несколько недель" title="Животные собьются с ритма" body="Кораллы, черепахи и многие рыбы размножаются по лунному календарю." />
+      <Caption step={t.s5[0]} title={t.s5[1]} body={t.s5[2]} />
     </Space>
   );
 };
 
 const S6Day: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   return (
     <Space>
@@ -442,14 +484,15 @@ const S6Day: React.FC = () => {
           color: ACCENT,
         }}
       >
-        +2 мс за 100 лет → ≈ 0
+        {t.dayLabel}
       </div>
-      <Caption step="Тысячи лет" title="Сутки перестанут удлиняться" body="Луна тормозит вращение Земли. Без неё торможение почти прекратится." />
+      <Caption step={t.s6[0]} title={t.s6[1]} body={t.s6[2]} />
     </Space>
   );
 };
 
 const S7Axis: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   const grow = ramp(f, 40, 220);
   const tilt = 23.4 + Math.sin(f / 10) * (3 + grow * 17);
@@ -469,14 +512,15 @@ const S7Axis: React.FC = () => {
           color: ACCENT,
         }}
       >
-        {tilt.toFixed(1).replace(".", ",")}°
+        {tilt.toFixed(1).replace(".", t.dec)}°
       </div>
-      <Caption step="Миллионы лет" title="Но самое страшное — ось Земли" body="Луна держит наклон оси около 23,4°. Без неё ось и климат начнут сильно качаться." />
+      <Caption step={t.s7[0]} title={t.s7[1]} body={t.s7[2]} />
     </Space>
   );
 };
 
 const S8Final: React.FC = () => {
+  const t = useT();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const back = spring({ frame: f - 10, fps, config: { damping: 12 } });
@@ -485,7 +529,7 @@ const S8Final: React.FC = () => {
   return (
     <Space>
       <Moon size={420 * back} x={W / 2} y={1180} opacity={back} />
-      <Caption title="Луна — стабилизатор нашей планеты" body="Не просто украшение неба." top={300} />
+      <Caption title={t.s8[0]} body={t.s8[1]} top={300} />
       <div
         style={{
           position: "absolute",
@@ -511,8 +555,8 @@ const S8Final: React.FC = () => {
             lineHeight: 1.2,
           }}
         >
-          ПОДПИШИСЬ
-          <div style={{ fontSize: 40, fontWeight: 600 }}>Что исчезнет следующим?</div>
+          {t.sub}
+          <div style={{ fontSize: 40, fontWeight: 600 }}>{t.next}</div>
         </div>
       </div>
     </Space>
@@ -531,9 +575,10 @@ const SCENES: [React.FC, number][] = [
 ];
 const TOTAL = SCENES.reduce((a, [, d]) => a + d, 0);
 
-export const LunaVideo: React.FC = () => {
+export const LunaVideo: React.FC<{ lang: Lang }> = ({ lang }) => {
   let from = 0;
   return (
+    <LangCtx.Provider value={lang}>
     <AbsoluteFill style={{ background: "#05040d" }}>
       {SCENES.map(([C, d], i) => {
         const el = (
@@ -547,9 +592,96 @@ export const LunaVideo: React.FC = () => {
         return el;
       })}
     </AbsoluteFill>
+    </LangCtx.Provider>
   );
 };
 
 export const MyComposition = () => (
-  <Composition id="Luna" component={LunaVideo} durationInFrames={TOTAL} fps={FPS} width={W} height={H} />
+  <>
+    <Composition id="Luna" component={LunaVideo} defaultProps={{ lang: "ru" as Lang }} durationInFrames={TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="LunaEN" component={LunaVideo} defaultProps={{ lang: "en" as Lang }} durationInFrames={TOTAL} fps={FPS} width={W} height={H} />
+    <Still id="CoverEN" component={LunaCover} defaultProps={{ lang: "en" as Lang }} width={W} height={H} />
+    <Still id="CoverRU" component={LunaCover} defaultProps={{ lang: "ru" as Lang }} width={W} height={H} />
+  </>
 );
+
+/* ---------------- cover / thumbnail ---------------- */
+const COVER_TXT = {
+  en: { top: "WHAT IF THE", big: "MOON", bottom: "VANISHED?", tag: "SCIENCE IN 60s" },
+  ru: { top: "ЧТО, ЕСЛИ", big: "ЛУНА", bottom: "ИСЧЕЗНЕТ?", tag: "НАУКА ЗА 60 СЕК" },
+};
+
+export const LunaCover: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const c = COVER_TXT[lang];
+  const stroke = (px: number): React.CSSProperties => ({ WebkitTextStroke: `${px}px #000`, paintOrder: "stroke fill" });
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 38%, #3b1d6e 0%, #120a2a 45%, #020108 85%)" }}>
+      <Stars />
+      {/* glowing halo */}
+      <div
+        style={{
+          position: "absolute",
+          left: W / 2 - 520,
+          top: 640 - 520,
+          width: 1040,
+          height: 1040,
+          borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(255,210,120,0.55) 0%, rgba(255,120,60,0.15) 45%, transparent 70%)",
+        }}
+      />
+      {/* moon, right half dissolving into particles */}
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, clipPath: "polygon(0 0, 600px 0, 520px 1300px, 0 1300px)" }}>
+        <Moon size={620} x={W / 2} y={640} glow={1.6} />
+      </div>
+      {Array.from({ length: 70 }).map((_, i) => {
+        const fx = random(`px${i}`);
+        const fy = random(`py${i}`);
+        const size = 10 + random(`ps${i}`) * 46;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 560 + fx * 480,
+              top: 360 + fy * 560 - fx * 120,
+              width: size,
+              height: size,
+              borderRadius: random(`pr${i}`) > 0.5 ? "50%" : 6,
+              background: "#cfc9bd",
+              opacity: 1 - fx * 0.85,
+              transform: `rotate(${fx * 90}deg)`,
+              boxShadow: "0 0 12px rgba(255,240,200,0.6)",
+            }}
+          />
+        );
+      })}
+      {/* earth at bottom */}
+      <Earth size={1500} x={W / 2} y={2380} spin={0.15} />
+      {/* text */}
+      <div style={{ position: "absolute", top: 1040, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, color: "#fff", lineHeight: 1 }}>
+        <div style={{ fontSize: 112, ...stroke(16) }}>{c.top}</div>
+        <div style={{ fontSize: 290, color: ACCENT, letterSpacing: -6, ...stroke(22), textShadow: "0 0 60px rgba(255,200,80,0.8)" }}>{c.big}</div>
+        <div style={{ fontSize: 138, ...stroke(18) }}>{c.bottom}</div>
+      </div>
+      <div style={{ position: "absolute", top: 120, right: 70, fontFamily: EMOJI, fontSize: 210, transform: "rotate(10deg)" }}>😱</div>
+      <div
+        style={{
+          position: "absolute",
+          top: 150,
+          left: 70,
+          background: "#e62117",
+          color: "#fff",
+          fontFamily: FONT,
+          fontWeight: 900,
+          fontSize: 46,
+          padding: "14px 28px",
+          borderRadius: 18,
+          border: "6px solid #000",
+          transform: "rotate(-4deg)",
+        }}
+      >
+        {c.tag}
+      </div>
+    </AbsoluteFill>
+  );
+};

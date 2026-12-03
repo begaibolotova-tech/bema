@@ -10,6 +10,7 @@ import {
   Sequence,
   spring,
   staticFile,
+  Still,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
@@ -17,17 +18,38 @@ import {
 /* =========================================================
    ЭПИЗОД — для новой серии меняйте только этот блок
    ========================================================= */
+type Lang = "ru" | "en";
 const EPISODE = {
   number: 1,
   image: "scene.jpg", // скриншот 2400×1080 из public/
-  hook1: "Мила снимает влог…",
-  hook2: "…но кое-кто ЗАВИДУЕТ 👀",
-  girlLine: "Привет, подписчики! Я ВЫИГРАЛА кубок! 🏆",
-  boyLine: "Это должен был быть МОЙ кубок… 😤",
-  plan: "У него есть ПЛАН… 🎆",
-  boyLine2: "Сейчас будет СЮРПРИЗ! 😏",
-  cliff: "ЧТО БУДЕТ ДАЛЬШЕ? 😱",
+  ru: {
+    hook1: "Мила снимает влог…",
+    hook2: "…но кое-кто ЗАВИДУЕТ 👀",
+    girlLine: "Привет, подписчики! Я ВЫИГРАЛА кубок! 🏆",
+    boyLine: "Это должен был быть МОЙ кубок… 😤",
+    plan: "У него есть ПЛАН… 🎆",
+    boyLine2: "Сейчас будет СЮРПРИЗ! 😏",
+    cliff: "ЧТО БУДЕТ ДАЛЬШЕ? 😱",
+    episode: "СЕРИЯ",
+    tomorrow: "ЗАВТРА",
+    subscribe: "ПОДПИШИСЬ",
+    coverLine: "КОМУ ДОСТАНЕТСЯ КУБОК? 🏆",
+  },
+  en: {
+    hook1: "Mila is filming her vlog…",
+    hook2: "…but someone is JEALOUS 👀",
+    girlLine: "Hi followers! I WON the trophy! 🏆",
+    boyLine: "That was supposed to be MY trophy… 😤",
+    plan: "He has a PLAN… 🎆",
+    boyLine2: "Time for a SURPRISE! 😏",
+    cliff: "WHAT HAPPENS NEXT? 😱",
+    episode: "EPISODE",
+    tomorrow: "TOMORROW",
+    subscribe: "SUBSCRIBE",
+    coverLine: "WHO GETS THE TROPHY? 🏆",
+  },
 };
+type Txt = typeof EPISODE.ru;
 
 const FPS = 30;
 const W = 1080;
@@ -307,7 +329,7 @@ const Flash: React.FC = () => {
   return <AbsoluteFill style={{ background: "#fff", opacity: o }} />;
 };
 
-const Cliffhanger: React.FC = () => {
+const Cliffhanger: React.FC<{ t: Txt }> = ({ t }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (f < 495) return null;
@@ -318,8 +340,8 @@ const Cliffhanger: React.FC = () => {
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ background: "#14002b", opacity: dim }} />
-      <Caption text={EPISODE.cliff} at={500} out={9999} top={560} size={118} color="#ffd23f" />
-      <Caption text={`Серия ${EPISODE.number + 1} — ЗАВТРА`} at={515} out={9999} top={860} size={88} />
+      <Caption text={t.cliff} at={500} out={9999} top={560} size={118} color="#ffd23f" />
+      <Caption text={`${t.episode} ${EPISODE.number + 1} — ${t.tomorrow}`} at={515} out={9999} top={860} size={88} />
       <div
         style={{
           position: "absolute",
@@ -347,7 +369,7 @@ const Cliffhanger: React.FC = () => {
             boxShadow: "0 12px 0 #1b1b1b",
           }}
         >
-          ПОДПИШИСЬ
+          {t.subscribe}
         </div>
         <div style={{ fontFamily: EMOJI_FONT, fontSize: 120, transform: `rotate(${bell}deg)` }}>🔔</div>
       </div>
@@ -355,7 +377,7 @@ const Cliffhanger: React.FC = () => {
   );
 };
 
-const Hud: React.FC = () => {
+const Hud: React.FC<{ t: Txt }> = ({ t }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - 4, fps, config: { damping: 10 } });
@@ -389,7 +411,7 @@ const Hud: React.FC = () => {
             boxShadow: "0 10px 0 #1b1b1b",
           }}
         >
-          СЕРИЯ {EPISODE.number}
+          {t.episode} {EPISODE.number}
         </div>
       </div>
     </>
@@ -404,7 +426,8 @@ const Sfx: React.FC<{ at: number; file: string; volume?: number }> = ({ at, file
 );
 
 /* ---------- main ---------- */
-export const AvatarSerial: React.FC = () => {
+export const AvatarSerial: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const t = EPISODE[lang];
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Camera />
@@ -412,19 +435,19 @@ export const AvatarSerial: React.FC = () => {
       <Sparkles from={90} to={150} cx={420} cy={1050} spread={260} seed="trophy" />
       <Sparkles from={290} to={360} cx={W / 2} cy={960} spread={420} seed="fw" />
 
-      <Caption text={EPISODE.hook1} at={4} out={32} />
-      <Caption text={EPISODE.hook2} at={32} out={62} color="#ffd23f" />
-      <Bubble text={EPISODE.girlLine} at={66} out={150} top={330} tail="center" />
-      <Bubble text={EPISODE.boyLine} at={170} out={270} top={330} tail="center" color="#ffe1e1" />
+      <Caption text={t.hook1} at={4} out={32} />
+      <Caption text={t.hook2} at={32} out={62} color="#ffd23f" />
+      <Bubble text={t.girlLine} at={66} out={150} top={330} tail="center" />
+      <Bubble text={t.boyLine} at={170} out={270} top={330} tail="center" color="#ffe1e1" />
       <Pop at={226} out={270} style={{ position: "absolute", top: 1450, left: 0, right: 0, textAlign: "center", fontFamily: EMOJI_FONT, fontSize: 200 }}>
         😡
       </Pop>
-      <Caption text={EPISODE.plan} at={292} out={362} top={1400} color="#7df9ff" />
-      <Bubble text={EPISODE.boyLine2} at={378} out={480} top={330} tail="center" />
+      <Caption text={t.plan} at={292} out={362} top={1400} color="#7df9ff" />
+      <Bubble text={t.boyLine2} at={378} out={480} top={330} tail="center" />
       <Countdown />
       <Flash />
-      <Cliffhanger />
-      <Hud />
+      <Cliffhanger t={t} />
+      <Hud t={t} />
 
       {/* audio */}
       <Audio src={staticFile("sfx/music.wav")} volume={0.45} />
@@ -450,5 +473,111 @@ export const AvatarSerial: React.FC = () => {
 };
 
 export const MyComposition = () => (
-  <Composition id="AvatarSerial" component={AvatarSerial} durationInFrames={DURATION} fps={FPS} width={W} height={H} />
+  <>
+    <Composition id="AvatarSerial" component={AvatarSerial} defaultProps={{ lang: "ru" as Lang }} durationInFrames={DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="AvatarSerialEN" component={AvatarSerial} defaultProps={{ lang: "en" as Lang }} durationInFrames={DURATION} fps={FPS} width={W} height={H} />
+    <Still id="CoverEN" component={AvatarCover} defaultProps={{ lang: "en" as Lang }} width={W} height={H} />
+    <Still id="CoverRU" component={AvatarCover} defaultProps={{ lang: "ru" as Lang }} width={W} height={H} />
+  </>
 );
+
+/* ---------- cover / thumbnail ---------- */
+const Shot: React.FC<{ fx: number; fy: number; z: number; cy: number; clip: string }> = ({ fx, fy, z, cy, clip }) => {
+  const scale = BASE * z;
+  return (
+    <AbsoluteFill style={{ clipPath: clip, overflow: "hidden" }}>
+      <Img
+        src={staticFile(EPISODE.image)}
+        style={{
+          position: "absolute",
+          left: W / 2 - fx * scale,
+          top: cy - fy * scale,
+          width: IMG_W * scale,
+          height: IMG_H * scale,
+          maxWidth: "none",
+          filter: "saturate(1.35) contrast(1.08)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+export const AvatarCover: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const t = EPISODE[lang];
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Shot fx={1330} fy={520} z={1.25} cy={620} clip="polygon(0 0, 100% 0, 100% 44%, 0 54%)" />
+      <Shot fx={840} fy={560} z={1.2} cy={1290} clip="polygon(0 54%, 100% 44%, 100% 100%, 0 100%)" />
+      <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 50%, transparent 45%, rgba(0,0,0,0.55) 100%)" }} />
+      <svg width={W} height={H} style={{ position: "absolute" }}>
+        <line x1={-20} y1={H * 0.54 + 4} x2={W + 20} y2={H * 0.44 - 4} stroke="#1b1b1b" strokeWidth={34} />
+        <line x1={-20} y1={H * 0.54} x2={W + 20} y2={H * 0.44} stroke="#ffd23f" strokeWidth={18} />
+      </svg>
+      {/* VS badge */}
+      <div
+        style={{
+          position: "absolute",
+          left: W / 2 - 120,
+          top: H * 0.49 - 120,
+          width: 240,
+          height: 240,
+          borderRadius: "50%",
+          background: "radial-gradient(circle at 35% 30%, #ff6b6b, #d1001f)",
+          border: "12px solid #1b1b1b",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: FONT,
+          fontWeight: 900,
+          fontSize: 110,
+          color: "#fff",
+          ...outline(10),
+          transform: "rotate(-8deg)",
+          boxShadow: "0 0 60px rgba(255,40,40,0.9)",
+        }}
+      >
+        VS
+      </div>
+      <div style={{ position: "absolute", top: 1180, right: 60, fontFamily: EMOJI_FONT, fontSize: 190, transform: "rotate(12deg)" }}>😡</div>
+      <div style={{ position: "absolute", top: 640, left: 50, fontFamily: EMOJI_FONT, fontSize: 170, transform: "rotate(-12deg)" }}>🏆</div>
+      {/* episode pill */}
+      <div style={{ position: "absolute", top: 110, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <div
+          style={{
+            background: "#ff4fa3",
+            color: "#fff",
+            fontFamily: FONT,
+            fontWeight: 900,
+            fontSize: 76,
+            padding: "16px 54px",
+            borderRadius: 60,
+            border: "9px solid #1b1b1b",
+            boxShadow: "0 12px 0 #1b1b1b",
+            transform: "rotate(-3deg)",
+          }}
+        >
+          {t.episode} {EPISODE.number}
+        </div>
+      </div>
+      {/* headline */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 70,
+          left: 50,
+          right: 50,
+          textAlign: "center",
+          fontFamily: `${FONT}, ${EMOJI_FONT}`,
+          fontWeight: 900,
+          fontSize: 104,
+          lineHeight: 1.02,
+          color: "#ffd23f",
+          ...outline(20),
+          textShadow: "0 12px 0 rgba(0,0,0,0.5)",
+        }}
+      >
+        {t.coverLine}
+      </div>
+    </AbsoluteFill>
+  );
+};
