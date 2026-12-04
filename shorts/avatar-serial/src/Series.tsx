@@ -104,7 +104,7 @@ const Pop: React.FC<{ at: number; out?: number; style?: React.CSSProperties; chi
   return <div style={{ ...style, transform: `${style?.transform ?? ""} scale(${s})`, opacity: o }}>{children}</div>;
 };
 
-const Caption: React.FC<{ text: string; at: number; out: number; top?: number; color?: string; size?: number }> = ({
+export const Caption: React.FC<{ text: string; at: number; out: number; top?: number; color?: string; size?: number }> = ({
   text,
   at,
   out,
@@ -134,7 +134,7 @@ const Caption: React.FC<{ text: string; at: number; out: number; top?: number; c
   </Pop>
 );
 
-const Bubble: React.FC<{ text: string; at: number; out: number; top?: number; color?: string }> = ({ text, at, out, top = 330, color = "#fff" }) => (
+export const Bubble: React.FC<{ text: string; at: number; out: number; top?: number; color?: string }> = ({ text, at, out, top = 330, color = "#fff" }) => (
   <Pop at={at} out={out} style={{ position: "absolute", top, left: 80, right: 80 }}>
     <div
       style={{
@@ -171,7 +171,7 @@ const Emoji: React.FC<{ e: string; at: number; out: number; x: number; y: number
 /* ---------------- effects ---------------- */
 const COLORS = ["#ff4fa3", "#ffd23f", "#7df9ff", "#9bff6a", "#ff7b3b", "#c77dff"];
 
-const Firework: React.FC<{ at: number; x: number; y: number; color: string; seed: string }> = ({ at, x, y, color, seed }) => {
+export const Firework: React.FC<{ at: number; x: number; y: number; color: string; seed: string }> = ({ at, x, y, color, seed }) => {
   const f = useCurrentFrame() - at;
   if (f < 0 || f > 60) return null;
   const rise = 14;
@@ -401,7 +401,7 @@ const Recap: React.FC<{ text: string; out: number }> = ({ text, out }) => (
   </>
 );
 
-const Hud: React.FC<{ ep: number }> = ({ ep }) => {
+export const Hud: React.FC<{ ep: number }> = ({ ep }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: f - 4, fps, config: { damping: 10 } });
@@ -419,7 +419,7 @@ const Hud: React.FC<{ ep: number }> = ({ ep }) => {
   );
 };
 
-const Cliff: React.FC<{ at: number; line: string; ep: number }> = ({ at, line, ep }) => {
+export const Cliff: React.FC<{ at: number; line: string; ep: number }> = ({ at, line, ep }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (f < at) return null;
@@ -439,12 +439,12 @@ const Cliff: React.FC<{ at: number; line: string; ep: number }> = ({ at, line, e
   );
 };
 
-const Sfx: React.FC<{ at: number; f: string; v?: number }> = ({ at, f, v = 1 }) => (
+export const Sfx: React.FC<{ at: number; f: string; v?: number }> = ({ at, f, v = 1 }) => (
   <Sequence from={at} layout="none">
     <Audio src={staticFile(`sfx/${f}.wav`)} volume={v} />
   </Sequence>
 );
-const Music: React.FC = () => <Audio src={staticFile("sfx/music.wav")} volume={0.42} />;
+export const Music: React.FC = () => <Audio src={staticFile("sfx/music.wav")} volume={0.42} />;
 
 /* =========================================================
    EPISODE 2 — The Surprise
