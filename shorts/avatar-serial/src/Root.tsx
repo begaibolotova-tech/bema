@@ -1,3 +1,4 @@
+import { StyleStills } from "./Styles";
 import { SeriesCompositions } from "./Series";
 import { MyComposition } from "./Composition";
 
@@ -6,6 +7,7 @@ export const RemotionRoot: React.FC = () => {
     <>
       <MyComposition />
       <SeriesCompositions />
+      <StyleStills />
     </>
   );
 };
