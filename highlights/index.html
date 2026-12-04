@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Inter Display Black"; src: url(fonts/InterDisplay-Black.otf); }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/JetBrainsMono-Bold.ttf); font-weight: 700; }
+html,body { margin:0; background:#000; overflow:hidden; }
+canvas { display:block; width:1080px; height:1920px; }
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+// Instagram highlight covers for the channel, one per second of "film time": render(k) draws cover k.
+// Each cover: its own hue from the series palette, the grid pattern at full contrast at the edges, and a big pictogram
+// on a sun disc inside the circle Instagram crops (centre 540×960, keep the icon within r ≈ 380).
+const { W, H, PAL, CREAM } = G, ctx = document.getElementById('c').getContext('2d');
+const s = 200, CX = 540, CY = 960;
+const COVERS = [
+  { name: 'БАШТОО',    pk: 'ink',    icon: 'start' },
+  { name: 'САБАКТАР',  pk: 'teal',   icon: 'book' },
+  { name: 'ПРОМПТТОР', pk: 'coral',  icon: 'prompt' },
+  { name: 'КУРАЛДАР',  pk: 'sky',    icon: 'tools' },
+  { name: 'СУРООЛОР',  pk: 'yellow', icon: 'ask' },
+  { name: 'МЕН КИМ',   pk: 'navy',   icon: 'me' },
+];
+const light = (pk) => pk === 'yellow' || pk === 'sky';
+const ICON = {
+  start(c, C) {                                   // the channel mark: the sparkle in a chat bubble
+    G.bubble(c, CX - 0.1 * s, CY + 0.1 * s, 2.1 * s, 1.55 * s, CREAM);
+    G.spark(c, CX - 0.1 * s, CY + 0.08 * s, 0.55 * s, PAL.ink.t[2]);
+    G.spark(c, CX + 1.0 * s, CY - 0.95 * s, 0.42 * s, PAL.yellow.t[2]); G.spark(c, CX + 1.35 * s, CY - 0.4 * s, 0.15 * s, PAL.yellow.t[3]);
+  },
+  book(c, C) {                                     // an open book with a sparkle bookmark
+    for (const d of [-1, 1]) {
+      c.fillStyle = CREAM; c.beginPath(); c.moveTo(CX, CY - 0.75 * s);
+      c.quadraticCurveTo(CX + d * 0.6 * s, CY - 1.0 * s, CX + d * 1.35 * s, CY - 0.82 * s); c.lineTo(CX + d * 1.35 * s, CY + 0.78 * s);
+      c.quadraticCurveTo(CX + d * 0.6 * s, CY + 0.6 * s, CX, CY + 0.9 * s); c.closePath(); c.fill();
+      for (let i = 0; i < 4; i++) G.seg(c, [CX + d * 0.28 * s, CY - 0.45 * s + i * 0.3 * s], [CX + d * (i === 3 ? 0.75 : 1.1) * s, CY - 0.5 * s + i * 0.3 * s], 0.07 * s, C.P.t[0]);
+    }
+    G.seg(c, [CX, CY - 0.75 * s], [CX, CY + 0.9 * s], 0.06 * s, C.P.t[1]);
+    G.poly(c, [[CX + 0.85 * s, CY - 0.9 * s], [CX + 1.15 * s, CY - 0.9 * s], [CX + 1.15 * s, CY - 0.2 * s], [CX + 1.0 * s, CY - 0.35 * s], [CX + 0.85 * s, CY - 0.2 * s]], PAL.yellow.t[2]);
+  },
+  prompt(c, C) {                                   // a text field with a typed line and the caret
+    G.rrect(c, CX - 1.4 * s, CY - 0.65 * s, 2.8 * s, 1.3 * s, 0.3 * s, CREAM);
+    c.save(); c.strokeStyle = C.P.t[0]; c.lineWidth = 0.14 * s; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    c.moveTo(CX - 1.0 * s, CY - 0.28 * s); c.lineTo(CX - 0.7 * s, CY); c.lineTo(CX - 1.0 * s, CY + 0.28 * s); c.stroke(); c.restore();
+    G.seg(c, [CX - 0.4 * s, CY + 0.25 * s], [CX + 0.55 * s, CY + 0.25 * s], 0.13 * s, C.P.t[0]);
+    G.rrect(c, CX + 0.75 * s, CY - 0.35 * s, 0.16 * s, 0.7 * s, 0.05 * s, PAL.yellow.t[2]);
+    G.spark(c, CX + 1.35 * s, CY - 0.9 * s, 0.38 * s, PAL.yellow.t[2]);
+  },
+  tools(c, C) {                                    // a 2×2 grid of app tiles, one lit with the sparkle
+    const k = 0.95 * s, g = 0.18 * s;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j], n) => {
+      const x = CX + i * (k + g) / 2 - k / 2, y = CY + j * (k + g) / 2 - k / 2;
+      G.rrect(c, x, y, k, k, 0.24 * s, n === 1 ? PAL.coral.t[1] : C.P.fg);
+      const cx = x + k / 2, cy = y + k / 2, col = n === 1 ? CREAM : C.P.t[4];
+      if (n === 0) { G.bubble(c, cx, cy - 0.02 * s, 0.55 * s, 0.4 * s, col); }
+      if (n === 1) G.spark(c, cx, cy, 0.3 * s, col);
+      if (n === 2) { G.rrect(c, cx - 0.28 * s, cy - 0.22 * s, 0.56 * s, 0.44 * s, 0.06 * s, col); G.poly(c, [[cx - 0.22 * s, cy + 0.16 * s], [cx - 0.05 * s, cy - 0.06 * s], [cx + 0.1 * s, cy + 0.16 * s]], C.P.fg); }
+      if (n === 3) { c.save(); c.strokeStyle = col; c.lineWidth = 0.07 * s; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+        c.moveTo(cx - 0.08 * s, cy - 0.2 * s); c.lineTo(cx - 0.26 * s, cy); c.lineTo(cx - 0.08 * s, cy + 0.2 * s); c.moveTo(cx + 0.08 * s, cy - 0.2 * s); c.lineTo(cx + 0.26 * s, cy); c.lineTo(cx + 0.08 * s, cy + 0.2 * s); c.stroke(); c.restore(); }
+    });
+  },
+  ask(c, C) {                                      // a question bubble and a small answer bubble
+    G.bubble(c, CX - 0.3 * s, CY - 0.25 * s, 2.0 * s, 1.5 * s, C.P.fg);
+    c.save(); c.translate(CX - 0.3 * s, CY - 0.35 * s); c.strokeStyle = C.P.t[4]; c.lineWidth = 0.17 * s; c.lineCap = 'round';
+    c.beginPath(); c.arc(0, -0.2 * s, 0.38 * s, Math.PI * 1.05, Math.PI * 2.35); c.lineTo(0, 0.18 * s); c.stroke(); G.disc(c, 0, 0.47 * s, 0.1 * s, C.P.t[4]); c.restore();
+    G.bubble(c, CX + 0.85 * s, CY + 0.75 * s, 1.1 * s, 0.75 * s, PAL.coral.t[1], -1);
+    for (let i = -1; i <= 1; i++) G.disc(c, CX + 0.85 * s + i * 0.26 * s, CY + 0.75 * s, 0.08 * s, CREAM);
+  },
+  me(c, C) {                                       // a faceless figure (head + shoulders) with the sparkle
+    G.disc(c, CX - 0.1 * s, CY - 0.55 * s, 0.55 * s, CREAM);
+    c.fillStyle = CREAM; c.beginPath(); c.moveTo(CX - 1.2 * s, CY + 1.25 * s); c.bezierCurveTo(CX - 1.2 * s, CY + 0.15 * s, CX + 1.0 * s, CY + 0.15 * s, CX + 1.0 * s, CY + 1.25 * s); c.closePath(); c.fill();
+    G.spark(c, CX + 1.0 * s, CY - 0.95 * s, 0.42 * s, PAL.yellow.t[2]); G.spark(c, CX + 1.35 * s, CY - 0.45 * s, 0.14 * s, PAL.yellow.t[3]);
+  },
+};
+function cover(k) {
+  const cv = COVERS[k], P = PAL[cv.pk], C = { P };
+  ctx.fillStyle = P.t[2]; ctx.fillRect(0, 0, W, H);
+  G.drawPattern(ctx, G.pattern(cv.pk, 70 + k * 13, { spread: 0.75, density: 0.55, set: 'ai' }), (j) => (j % 2 ? 1 : -1) * 45 + j * 37);
+  // the circle Instagram shows: a clean ring + sun disc
+  G.disc(ctx, CX, CY, 470, P.t[2]);
+  G.ring(ctx, CX, CY, 452, 14, light(cv.pk) ? P.fg : CREAM);
+  G.disc(ctx, CX, CY, 405, light(cv.pk) ? P.t[4] : P.t[3]);
+  ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, 405, 0, Math.PI * 2); ctx.clip();
+  const g = ctx.createLinearGradient(CX - 400, CY - 400, CX + 400, CY + 400);
+  g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.10)'); g.addColorStop(0.65, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  ICON[cv.icon](ctx, C);
+  // name + index outside the circle (seen in the story itself, cropped away on the cover)
+  ctx.save(); ctx.font = '120px "Inter Display Black"'; ctx.textAlign = 'center'; ctx.fillStyle = light(cv.pk) ? P.fg : CREAM; ctx.letterSpacing = '-2px';
+  ctx.fillText(cv.name, CX, 1640); ctx.font = '700 34px "JetBrains Mono"'; ctx.letterSpacing = '4px'; ctx.fillText(`ЖИ САБАГЫ · ${String(k + 1).padStart(2, '0')} / 06`, CX, 330); ctx.restore();
+}
+window.DUR = COVERS.length; window.render = (t) => cover(Math.min(COVERS.length - 1, Math.floor(t + 1e-6)));
+Promise.all(['40px "Inter Display Black"', '700 20px "JetBrains Mono"'].map((f) => document.fonts.load(f, 'БАШТОО ЖИ 0/'))).then(() => { render(0); window.READY = true; });
+</script>
+</body></html>

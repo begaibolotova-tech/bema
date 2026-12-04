@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Inter Display Black"; src: url(fonts/InterDisplay-Black.otf); }
+@font-face { font-family: "Inter"; src: url(fonts/Inter-Bold.otf); font-weight: 700; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/JetBrainsMono-Bold.ttf); font-weight: 700; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/JetBrainsMono-Medium.ttf); font-weight: 500; }
+html,body { margin:0; background:#000; overflow:hidden; }
+canvas { display:block; width:1080px; height:1920px; }
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script src="film.js"></script>
+<script>
+// Reel cover (1080×1920). Everything that matters sits inside the profile-grid crop (3:4, y 240–1680).
+// A giant yellow 5, the five pictograms of the reel orbiting it on their own hue tiles, the title in two weights.
+const { PAL, CREAM } = G, ctx = document.getElementById('c').getContext('2d');
+function cover() {
+  const P = PAL.ink;
+  ctx.fillStyle = P.t[2]; ctx.fillRect(0, 0, 1080, 1920);
+  G.drawPattern(ctx, G.pattern('ink', 77, { spread: 0.6, density: 0.55, set: 'ai' }), (j) => (j % 2 ? 1 : -1) * 70 + j * 41);
+  // a dark field behind the type so the pattern only frames it
+  const g = ctx.createLinearGradient(0, 0, 0, 1920);
+  g.addColorStop(0.0, G.rgba(P.t[1], 0.0)); g.addColorStop(0.2, G.rgba(P.t[1], 0.92)); g.addColorStop(0.82, G.rgba(P.t[1], 0.92)); g.addColorStop(1.0, G.rgba(P.t[1], 0.0));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+  // HUD line
+  ctx.save(); ctx.font = '700 30px "JetBrains Mono"'; ctx.letterSpacing = '4px'; ctx.fillStyle = CREAM; ctx.fillText('ЖИ САБАГЫ · KG', 70, 330);
+  ctx.textAlign = 'right'; ctx.fillStyle = PAL.yellow.t[2]; ctx.fillText('1 МҮНӨТ', 1010, 330); ctx.restore();
+  for (let k = 0; k < 5; k++) { ctx.fillStyle = G.rgba(CREAM, k === 0 ? 1 : 0.3); ctx.fillRect(70 + k * 192, 352, 180, k === 0 ? 10 : 5); }
+  // title top
+  ctx.save(); ctx.font = '150px "Inter Display Black"'; ctx.letterSpacing = '-3px'; ctx.fillStyle = CREAM; ctx.fillText('ЖИ МЕНЕН', 62, 530); ctx.restore();
+  // the giant 5 with a hard offset shadow in coral
+  ctx.save(); ctx.font = '880px "Inter Display Black"';
+  ctx.fillStyle = PAL.coral.t[1]; ctx.fillText('5', 52 + 22, 1230 + 22);
+  ctx.fillStyle = PAL.yellow.t[2]; ctx.fillText('5', 52, 1230); ctx.restore();
+  // five tiles on an arc right of the 5, each item in its own hue with its pictogram
+  const pos = [[795, 645], [940, 780], [795, 915], [940, 1050], [795, 1185]];
+  ITEMS.forEach((it, k) => {
+    const C = colorsOf(it.pk), [x, y] = pos[k], r = 96;
+    G.disc(ctx, x, y, r + 10, P.t[1]); G.disc(ctx, x, y, r, PAL[it.pk].t[2]); G.disc(ctx, x, y, r * 0.86, C.disc);
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r * 0.86, 0, Math.PI * 2); ctx.clip(); ctx.translate(x, y); ctx.scale(0.34, 0.34);
+    PICTO[it.picto](ctx, 0, 0, 9, C); ctx.restore();
+    ctx.save(); ctx.font = '700 30px "JetBrains Mono"'; ctx.fillStyle = CREAM; ctx.textAlign = 'center'; ctx.fillText(String(k + 1).padStart(2, '0'), x - r - 34, y + 10); ctx.restore();
+  });
+  // sparkles
+  G.spark(ctx, 605, 565, 46, PAL.yellow.t[2]); G.spark(ctx, 1000, 600, 26, PAL.yellow.t[3]); G.spark(ctx, 975, 1240, 30, CREAM);
+  // bottom title
+  ctx.save(); ctx.font = '140px "Inter Display Black"'; ctx.letterSpacing = '-3px'; ctx.fillStyle = CREAM;
+  ctx.fillText('ПАЙДАЛУУ', 62, 1420); ctx.fillStyle = PAL.yellow.t[2]; ctx.fillText('ИШ', 62, 1555);
+  const w = ctx.measureText('ИШ').width; ctx.restore();
+  // a mono chip: what you get
+  ctx.save(); ctx.font = '500 34px "JetBrains Mono"'; const t = '«промпттору менен»'; const tw = ctx.measureText(t).width;
+  G.rrect(ctx, 62 + w + 40, 1490, tw + 56, 70, 35, CREAM); ctx.fillStyle = P.t[2]; ctx.fillText(t, 62 + w + 68, 1536); ctx.restore();
+}
+window.DUR = 1; window.render = () => cover();
+Promise.all(['150px "Inter Display Black"', '700 30px "JetBrains Mono"', '500 30px "JetBrains Mono"', '700 30px "Inter"'].map((f) => document.fonts.load(f, 'ЖИ МЕНЕН 5 ПАЙДАЛУУ ИШ промпттору менен 01'))).then(() => { cover(); window.READY = true; });
+</script>
+</body></html>
