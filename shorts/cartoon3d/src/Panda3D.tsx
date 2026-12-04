@@ -26,33 +26,33 @@ const DUR = 8 * FPS;
 const LIFT = 50;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 type V3 = [number, number, number];
-const rnd = (i: number) => {
+export const rnd = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
 
 /* ------------------------------- materials -------------------------------- */
-const Fur: React.FC<{ c: string; sheen?: string }> = ({ c, sheen = "#ffffff" }) => (
+export const Fur: React.FC<{ c: string; sheen?: string }> = ({ c, sheen = "#ffffff" }) => (
   <meshPhysicalMaterial color={c} roughness={0.85} sheen={1} sheenRoughness={0.5} sheenColor={sheen} emissive={c} emissiveIntensity={c === "#2a2421" ? 0 : 0.14} />
 );
-const Gloss: React.FC<{ c: string }> = ({ c }) => <meshPhysicalMaterial color={c} roughness={0.15} clearcoat={1} clearcoatRoughness={0.05} />;
-const Matte: React.FC<{ c: string; r?: number }> = ({ c, r = 0.8 }) => <meshStandardMaterial color={c} roughness={r} />;
+export const Gloss: React.FC<{ c: string }> = ({ c }) => <meshPhysicalMaterial color={c} roughness={0.15} clearcoat={1} clearcoatRoughness={0.05} />;
+export const Matte: React.FC<{ c: string; r?: number }> = ({ c, r = 0.8 }) => <meshStandardMaterial color={c} roughness={r} />;
 
-const Ball: React.FC<{ r: number; p?: V3; s?: V3; rot?: V3; children: React.ReactNode }> = ({ r, p, s, rot, children }) => (
+export const Ball: React.FC<{ r: number; p?: V3; s?: V3; rot?: V3; children: React.ReactNode }> = ({ r, p, s, rot, children }) => (
   <mesh position={p} scale={s} rotation={rot}>
     <sphereGeometry args={[r, 48, 48]} />
     {children}
   </mesh>
 );
-const Caps: React.FC<{ r: number; l: number; p?: V3; s?: V3; rot?: V3; children: React.ReactNode }> = ({ r, l, p, s, rot, children }) => (
+export const Caps: React.FC<{ r: number; l: number; p?: V3; s?: V3; rot?: V3; children: React.ReactNode }> = ({ r, l, p, s, rot, children }) => (
   <mesh position={p} scale={s} rotation={rot}>
     <capsuleGeometry args={[r, l, 16, 32]} />
     {children}
   </mesh>
 );
 
-const WHITE = "#ffffff";
-const BLACK = "#2a2421";
+export const WHITE = "#ffffff";
+export const BLACK = "#2a2421";
 
 /* ---------------------------------- star ---------------------------------- */
 const useStarGeo = () =>
@@ -71,38 +71,58 @@ const useStarGeo = () =>
   }, []);
 
 /* ---------------------------------- panda --------------------------------- */
-type Pose = { legL: number; legR: number; surprise: number; blink: number; stretch: number };
+export type Pose = {
+  legL: number;
+  legR: number;
+  surprise: number;
+  blink: number;
+  stretch: number;
+  armL?: V3; // euler of left arm (offset points up the arm)
+  armR?: V3;
+  head?: V3;
+  effort?: number;
+  laugh?: number;
+  lookIn?: number;
+  lookUp?: number;
+};
+export const SHOULDER_L: V3 = [-0.62, 1.45, 0.1];
+export const SHOULDER_R: V3 = [0.62, 1.45, 0.1];
 // hand (raised paw) in panda-local coordinates: pivot for hanging
 const HAND: V3 = [-0.95, 2.28, 0.12];
 
-const Eye: React.FC<{ x: number; surprise: number; blink: number }> = ({ x, surprise, blink }) => {
+const Eye: React.FC<{ x: number; surprise: number; blink: number; lookIn?: number; lookUp?: number }> = ({ x, surprise, blink, lookIn = 0, lookUp = 0 }) => {
   const s = 1 + surprise * 0.22;
-  const look = x < 0 ? 0.012 : -0.012;
+  const look = (x < 0 ? 0.012 : -0.012) * (1 + lookIn * 3.2);
+  const ly = lookUp * 0.03;
   return (
     <group position={[x, 2.07, 0.63]} rotation={[0, x * 0.9, 0]} scale={[s, s * (1 - blink * 0.9), s]}>
       <Ball r={0.13} s={[1, 1.08, 0.75]}>
         <meshPhysicalMaterial color="#ffffff" roughness={0.1} clearcoat={1} />
       </Ball>
-      <Ball r={0.095} p={[look, -0.005, 0.07]} s={[1, 1.05, 0.55]}>
+      <Ball r={0.095} p={[look, -0.005 + ly, 0.07]} s={[1, 1.05, 0.55]}>
         <meshPhysicalMaterial color="#6b3a1f" roughness={0.2} clearcoat={1} />
       </Ball>
-      <Ball r={0.062 - surprise * 0.012} p={[look, -0.005, 0.105]} s={[1, 1, 0.5]}>
+      <Ball r={0.062 - surprise * 0.012} p={[look, -0.005 + ly, 0.105]} s={[1, 1, 0.5]}>
         <meshPhysicalMaterial color="#0d0806" roughness={0.1} clearcoat={1} />
       </Ball>
-      <Ball r={0.026} p={[look + 0.03, 0.04, 0.125]}>
+      <Ball r={0.026} p={[look + 0.03, 0.04 + ly, 0.125]}>
         <meshBasicMaterial color="#ffffff" />
       </Ball>
-      <Ball r={0.012} p={[look - 0.03, -0.035, 0.12]}>
+      <Ball r={0.012} p={[look - 0.03, -0.035 + ly, 0.12]}>
         <meshBasicMaterial color="#ffffff" />
       </Ball>
     </group>
   );
 };
 
-const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
+export const Panda: React.FC<{ pose: Pose; children?: React.ReactNode }> = ({ pose, children }) => {
   const star = useStarGeo();
   const f = useCurrentFrame();
-  const mouthOpen = 0.75 + pose.surprise * 0.5;
+  const effort = pose.effort ?? 0;
+  const laugh = pose.laugh ?? 0;
+  const mouthOpen = Math.max(0.25, 0.75 + pose.surprise * 0.5 - effort * 0.45 + laugh * 0.45);
+  const mouthW = 1.15 + effort * 0.45 + laugh * 0.15;
+  const hd = pose.head ?? [0, 0, 0];
   return (
     <group>
       {/* body */}
@@ -129,7 +149,7 @@ const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
           <Fur c={BLACK} sheen="#8a7a70" />
         </Ball>
         {/* raised arm (holding the string) */}
-        <group position={[-0.62, 1.45, 0.1]} rotation={[0.1, 0, 0.36]}>
+        <group position={SHOULDER_L} rotation={pose.armL ?? [0.1, 0, 0.36]}>
           <Caps r={0.2} l={0.5} p={[0, 0.42, 0]}>
             <Fur c={BLACK} sheen="#8a7a70" />
           </Caps>
@@ -137,12 +157,23 @@ const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
             <Matte c="#e9a7a3" r={0.6} />
           </Ball>
         </group>
-        {/* resting arm */}
-        <group position={[0.64, 1.38, 0.15]} rotation={[0.5, 0, 0.55]}>
-          <Caps r={0.2} l={0.42} p={[0, -0.36, 0]}>
-            <Fur c={BLACK} sheen="#8a7a70" />
-          </Caps>
-        </group>
+        {/* other arm */}
+        {pose.armR ? (
+          <group position={SHOULDER_R} rotation={pose.armR}>
+            <Caps r={0.2} l={0.5} p={[0, 0.42, 0]}>
+              <Fur c={BLACK} sheen="#8a7a70" />
+            </Caps>
+            <Ball r={0.11} p={[-0.02, 0.78, 0.15]} s={[1, 1, 0.5]}>
+              <Matte c="#e9a7a3" r={0.6} />
+            </Ball>
+          </group>
+        ) : (
+          <group position={[0.64, 1.38, 0.15]} rotation={[0.5, 0, 0.55]}>
+            <Caps r={0.2} l={0.42} p={[0, -0.36, 0]}>
+              <Fur c={BLACK} sheen="#8a7a70" />
+            </Caps>
+          </group>
+        )}
         {/* scarf */}
         <mesh position={[0, 1.52, 0.02]} rotation={[Math.PI / 2 + 0.12, 0, 0]} scale={[1, 0.92, 1]}>
           <torusGeometry args={[0.5, 0.15, 24, 64]} />
@@ -166,8 +197,8 @@ const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
       </group>
 
       {/* head */}
-      <group position={[0, 2.02, 0.02]} rotation={[-0.05 + pose.surprise * -0.06, 0, 0]}>
-        <group position={[0, -2.02, -0.02]}>
+      <group position={[0, 1.7, 0.02]} rotation={[-0.05 + pose.surprise * -0.06 + hd[0], hd[1], hd[2]]}>
+        <group position={[0, -1.7, -0.02]}>
           <Ball r={0.72} p={[0, 2.05, 0]} s={[1.05, 0.95, 0.95]}>
             <Fur c={WHITE} />
           </Ball>
@@ -183,11 +214,11 @@ const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
               <Fur c={BLACK} sheen="#8a7a70" />
             </Ball>
           ))}
-          <Eye x={-0.245} surprise={pose.surprise} blink={pose.blink} />
-          <Eye x={0.245} surprise={pose.surprise} blink={pose.blink} />
+          <Eye x={-0.245} surprise={pose.surprise} blink={pose.blink} lookIn={pose.lookIn} lookUp={pose.lookUp} />
+          <Eye x={0.245} surprise={pose.surprise} blink={pose.blink} lookIn={pose.lookIn} lookUp={pose.lookUp} />
           {/* brows */}
           {[-1, 1].map((sx) => (
-            <Caps key={sx} r={0.022} l={0.12} p={[sx * 0.26, 2.33 + pose.surprise * 0.06, 0.6]} rot={[0, 0, Math.PI / 2 - sx * (0.2 + pose.surprise * 0.15)]}>
+            <Caps key={sx} r={0.022} l={0.12} p={[sx * 0.26, 2.33 + pose.surprise * 0.06 - effort * 0.05, 0.6]} rot={[0, 0, Math.PI / 2 - sx * (0.2 + pose.surprise * 0.15 - effort * 0.75)]}>
               <Matte c={BLACK} />
             </Caps>
           ))}
@@ -198,7 +229,7 @@ const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
           <Ball r={0.07} p={[0, 1.93, 0.77]} s={[1.35, 0.85, 0.8]}>
             <Gloss c="#1a1412" />
           </Ball>
-          <Ball r={0.1} p={[0, 1.72, 0.73]} s={[1.15, mouthOpen, 0.45]}>
+          <Ball r={0.1} p={[0, 1.72, 0.73]} s={[mouthW, mouthOpen, 0.45]}>
             <Matte c="#5a1620" />
           </Ball>
           <Ball r={0.07} p={[0, 1.68, 0.76]} s={[1.2, 0.6 + pose.surprise * 0.2, 0.4]}>
@@ -210,6 +241,7 @@ const Panda: React.FC<{ pose: Pose }> = ({ pose }) => {
               <meshStandardMaterial color="#ffb3b8" transparent opacity={0.45} roughness={1} />
             </Ball>
           ))}
+          {children}
         </group>
       </group>
     </group>
@@ -248,7 +280,7 @@ const Balloon: React.FC<{ hand: THREE.Vector3; tug: number }> = ({ hand, tug }) 
 };
 
 /* ---------------------------------- world --------------------------------- */
-const Tree: React.FC<{ p: V3; s: number; c: string }> = ({ p, s, c }) => (
+export const Tree: React.FC<{ p: V3; s: number; c: string }> = ({ p, s, c }) => (
   <group position={p} scale={[s, s, s]}>
     <mesh position={[0, 0.8, 0]}>
       <cylinderGeometry args={[0.16, 0.22, 1.6, 16]} />
@@ -267,7 +299,7 @@ const Tree: React.FC<{ p: V3; s: number; c: string }> = ({ p, s, c }) => (
   </group>
 );
 
-const Cloud: React.FC<{ p: V3; s: number }> = ({ p, s }) => (
+export const Cloud: React.FC<{ p: V3; s: number }> = ({ p, s }) => (
   <group position={p} scale={[s, s, s]}>
     {[
       [0, 0, 0, 1],
