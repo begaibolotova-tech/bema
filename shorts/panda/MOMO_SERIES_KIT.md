@@ -75,3 +75,21 @@ panda cartoon, baby panda, funny panda, 3d cartoon, cartoon for kids, funny cart
 1. **Комментарийдеги суроо.** Сериал «Made for kids» болсо, комментарийлер өчүк болот. Ошондо суроону TikTok жана Instagram'да коюңуз: «Momo эмне кылсын? 👇»
 2. **Мукаба (cover).** Shorts'та мукабаны тандоого болот. Кулкулуу бет көрүнгөн кадрды тандаңыз, мисалы көзү чоңойгон, кызарган же учуп бараткан кадрды.
 3. **Тынымсыз чыгаруу.** 6 серия чыккандан кийин жаңы сериялар үчүн идеялар: кар, жамгыр, балмуздак, мышык, күзгү, туулган күн. Мага айтсаңыз, улантып жасап берем.
+
+## Канал: аталыш, аватарка, баннер
+
+- **Канал аталышы:** Momo Panda
+- **Handle:** @MomoPandaTV. Эгер бул бош эмес болсо: @MomoPandaToons же @MomoThePanda.
+- **Аватарка:** `momo_avatar_800.png` (800×800)
+- **Баннер:** `momo_banner_2560x1440.png` (2560×1440). Жазуу «коопсуз аймакта», ошондуктан телефондо да толук көрүнөт.
+
+**Каналдын сүрөттөмөсү:**
+```
+🐼 Momo Panda — funny 3D cartoon shorts for kids and grown-ups!
+A chubby baby panda with a red scarf gets into the silliest adventures: balloons, bamboo, banana peels, hot dumplings, giant bubbles… 😂
+No words — everyone in the world understands Momo!
+🆕 New episode every day. Subscribe! 🔔
+
+🇷🇺 Панда Момо — смешные 3D мультики для детей и взрослых. Новая серия каждый день!
+🇰🇬 Момо панда — балдар жана чоңдор үчүн кызыктуу 3D мультфильмдер. Ар күнү жаңы серия!
+```
