@@ -84,6 +84,7 @@ export type Pose = {
   laugh?: number;
   lookIn?: number;
   lookUp?: number;
+  flush?: number;
 };
 export const SHOULDER_L: V3 = [-0.62, 1.45, 0.1];
 export const SHOULDER_R: V3 = [0.62, 1.45, 0.1];
@@ -237,10 +238,15 @@ export const Panda: React.FC<{ pose: Pose; children?: React.ReactNode }> = ({ po
           </Ball>
           {/* cheeks */}
           {[-1, 1].map((sx) => (
-            <Ball key={sx} r={0.09} p={[sx * 0.42, 1.82, 0.52]} s={[1.2, 0.7, 0.4]}>
-              <meshStandardMaterial color="#ffb3b8" transparent opacity={0.45} roughness={1} />
+            <Ball key={sx} r={0.09 + (pose.flush ?? 0) * 0.05} p={[sx * 0.42, 1.82, 0.52]} s={[1.2, 0.7, 0.4]}>
+              <meshStandardMaterial color={(pose.flush ?? 0) > 0.05 ? "#ff5a5a" : "#ffb3b8"} transparent opacity={0.45 + (pose.flush ?? 0) * 0.5} roughness={1} />
             </Ball>
           ))}
+          {(pose.flush ?? 0) > 0.01 ? (
+            <Ball r={0.735} p={[0, 2.05, 0.005]} s={[1.05, 0.95, 0.95]}>
+              <meshStandardMaterial color="#ff2a2a" transparent opacity={(pose.flush ?? 0) * 0.32} roughness={1} depthWrite={false} />
+            </Ball>
+          ) : null}
           {children}
         </group>
       </group>
