@@ -120,20 +120,22 @@ export const Smog: React.FC<{ k: number }> = ({ k }) => {
 };
 
 /** Vertical thermometer that animates down to `value` (°C). */
-export const Thermometer: React.FC<{ value: number; min?: number; max?: number; height?: number }> = ({
+export const Thermometer: React.FC<{ value: number; min?: number; max?: number; height?: number; cold?: boolean }> = ({
   value,
   min = -35,
   max = 35,
   height = 520,
+  cold,
 }) => {
+  const isCold = cold ?? value < 0;
   const k = (value - min) / (max - min);
   const tube = height - 120;
   const fill = Math.max(0.02, k) * tube;
   return (
     <svg width={180} height={height}>
       <rect x={62} y={10} width={56} height={tube + 40} rx={28} fill="#f4f7ff" stroke="#1b2540" strokeWidth={6} />
-      <circle cx={90} cy={height - 62} r={52} fill={value < 0 ? "#3fa9ff" : "#ff5a4a"} stroke="#1b2540" strokeWidth={6} />
-      <rect x={76} y={30 + tube - fill} width={28} height={fill + 20} rx={14} fill={value < 0 ? "#3fa9ff" : "#ff5a4a"} />
+      <circle cx={90} cy={height - 62} r={52} fill={isCold ? "#3fa9ff" : "#ff5a4a"} stroke="#1b2540" strokeWidth={6} />
+      <rect x={76} y={30 + tube - fill} width={28} height={fill + 20} rx={14} fill={isCold ? "#3fa9ff" : "#ff5a4a"} />
       {[-30, -15, 0, 15, 30].map((v) => {
         const y = 30 + tube - ((v - min) / (max - min)) * tube;
         return <rect key={v} x={120} y={y - 2} width={22} height={5} fill="#1b2540" />;

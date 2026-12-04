@@ -88,17 +88,18 @@ export const Card: React.FC<{ children: React.ReactNode; border: string; width?:
   </div>
 );
 
-export const Stat: React.FC<{ icon: string; value: string; label: string; color: string; width?: number }> = ({
+export const Stat: React.FC<{ icon: string; value: string; label: string; color: string; width?: number; valueSize?: number }> = ({
   icon,
   value,
   label,
   color,
   width = 900,
+  valueSize = 84,
 }) => (
   <Card border={color} width={width} style={{ display: "flex", alignItems: "center", gap: 28 }}>
     <div style={{ fontSize: 96, lineHeight: 1 }}>{icon}</div>
     <div>
-      <div style={{ fontSize: 84, fontWeight: 900, color, lineHeight: 1.05 }}>{value}</div>
+      <div style={{ fontSize: valueSize, fontWeight: 900, color, lineHeight: 1.05 }}>{value}</div>
       <div style={{ fontSize: 36, fontWeight: 800, color: "#d6e2f2", marginTop: 6 }}>{label}</div>
     </div>
   </Card>
