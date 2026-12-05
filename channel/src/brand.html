@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--navy:#14213d;--navy2:#0b1426;--gold:#f2b544;--amber:#e8873a;--cream:#fff6e5;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#222;font-family:"Inter","DejaVu Sans",sans-serif}
+  .sun{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffe39a 0%,var(--gold) 45%,var(--amber) 100%)}
+  /* ---------- AVATAR 800x800 ---------- */
+  #avatar{position:relative;width:800px;height:800px;overflow:hidden;
+    background:linear-gradient(180deg,#1d2f57 0%,var(--navy) 55%,var(--navy2) 100%)}
+  #avatar .glow{position:absolute;left:50%;top:470px;width:900px;height:900px;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(242,181,68,.45) 0%,rgba(242,181,68,0) 60%)}
+  #avatar .sun{width:360px;height:360px;left:220px;top:290px}
+  #avatar .hills{position:absolute;left:0;bottom:0;width:800px;height:330px}
+  #avatar .mono{position:absolute;top:120px;width:100%;text-align:center;color:var(--cream);
+    font-weight:900;font-size:150px;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.35)}
+  /* ---------- BANNER 2560x1440 (safe area 1546x423 center) ---------- */
+  #banner{position:relative;width:2560px;height:1440px;overflow:hidden;
+    background:linear-gradient(180deg,#1d2f57 0%,var(--navy) 50%,var(--navy2) 100%)}
+  #banner .glow{position:absolute;left:2000px;top:1050px;width:2600px;height:1400px;transform:translate(-50%,-50%);
+    background:radial-gradient(ellipse,rgba(242,181,68,.40) 0%,rgba(242,181,68,0) 60%)}
+  #banner .sun{width:600px;height:600px;left:1700px;top:820px;opacity:.95}
+  #banner .hills{position:absolute;left:0;bottom:0;width:2560px;height:520px}
+  #banner .safe{position:absolute;left:507px;top:508px;width:1546px;height:423px;
+    display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+  #banner .left{display:flex;flex-direction:column;gap:14px}
+  #banner h1{white-space:nowrap;color:var(--cream);font-size:94px;font-weight:900;letter-spacing:1px;line-height:1;
+    text-shadow:0 6px 30px rgba(0,0,0,.45)}
+  #banner h1 span{color:var(--gold)}
+  #banner .tag{white-space:nowrap;color:#ffe1a8;font-size:46px;font-weight:600;text-shadow:0 3px 16px rgba(0,0,0,.5)}
+  #banner .pills{display:flex;gap:16px;margin-top:10px}
+  #banner .pill{background:rgba(11,20,38,.72);border:3px solid var(--gold);color:var(--cream);
+    font-size:34px;font-weight:700;padding:12px 28px;border-radius:60px}
+  #banner .right{text-align:right;background:rgba(11,20,38,.72);border-radius:28px;padding:26px 36px;border:2px solid rgba(242,181,68,.5)}
+  #banner .right .k{color:var(--gold);font-size:30px;font-weight:800;letter-spacing:3px}
+  #banner .right .v{white-space:nowrap;color:var(--cream);font-size:44px;font-weight:800;margin-top:6px}
+  .stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.5}
+</style></head><body>
+
+<div id="avatar">
+  <div class="glow"></div>
+  <div class="sun"></div>
+  <svg class="hills" viewBox="0 0 800 330" preserveAspectRatio="none">
+    <path d="M0,170 C150,90 300,150 420,120 C560,85 680,110 800,80 L800,330 L0,330Z" fill="#24395f"/>
+    <path d="M0,230 C180,170 330,230 480,200 C620,172 720,200 800,180 L800,330 L0,330Z" fill="#182a4b"/>
+    <path d="M0,280 C200,250 400,290 600,262 C700,250 760,258 800,252 L800,330 L0,330Z" fill="#0e1a33"/>
+  </svg>
+  <div class="mono">GY</div>
+</div>
+
+<div style="height:40px"></div>
+
+<div id="banner">
+  <div class="stars" id="stars"></div>
+  <div class="glow"></div>
+  <div class="sun"></div>
+  <svg class="hills" viewBox="0 0 2560 520" preserveAspectRatio="none">
+    <path d="M0,250 C400,140 800,240 1250,190 C1700,140 2100,210 2560,130 L2560,520 L0,520Z" fill="#24395f"/>
+    <path d="M0,340 C500,260 900,350 1400,300 C1900,250 2250,320 2560,280 L2560,520 L0,520Z" fill="#182a4b"/>
+    <path d="M0,430 C600,380 1200,450 1800,410 C2150,390 2400,400 2560,395 L2560,520 L0,520Z" fill="#0e1a33"/>
+  </svg>
+  <div class="safe">
+    <div class="left">
+      <h1>Golden Years <span>Guide</span></h1>
+      <div class="tag">Live well, spend smart &amp; stay healthy after 60</div>
+      <div class="pills"><div class="pill">💰 Money</div><div class="pill">🥗 Health</div><div class="pill">🏡 Lifestyle</div></div>
+    </div>
+    <div class="right"><div class="k">NEW VIDEOS</div><div class="v">Every Tue &amp; Fri</div></div>
+  </div>
+</div>
+<script>
+  const s=document.getElementById('stars');
+  for(let i=0;i<90;i++){const e=document.createElement('i');e.style.left=(i*977%2560)+'px';e.style.top=(i*331%560)+'px';e.style.opacity=(0.15+(i%5)*0.1);s.appendChild(e);}
+</script>
+</body></html>
