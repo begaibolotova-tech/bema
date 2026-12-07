@@ -4,6 +4,7 @@ import { Cover } from "./Cover";
 import { Okean, OkeanStory } from "./Okean";
 import { Kosmos } from "./Kosmos";
 import { KosmosCover } from "./KosmosCover";
+import { Ai, AiCover } from "./Ai";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -38,6 +39,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Kosmos" component={Kosmos} durationInFrames={1800} fps={30} width={1080} height={1920} />
       <Composition id="KosmosCover" component={KosmosCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
       <Composition id="KosmosStory" component={KosmosCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
+      <Composition id="Ai" component={Ai} durationInFrames={1800} fps={30} width={1080} height={1920} />
+      <Composition id="AiCover" component={AiCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
+      <Composition id="AiStory" component={AiCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
       <Composition id="OkeanStory" component={OkeanStory} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
