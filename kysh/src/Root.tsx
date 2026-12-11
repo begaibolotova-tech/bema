@@ -7,6 +7,7 @@ import { KosmosCover } from "./KosmosCover";
 import { Ai, AiCover } from "./Ai";
 import { Adamsyz, AdamsyzCover } from "./Adamsyz";
 import { Toktoo, ToktooCover } from "./Toktoo";
+import { Kara, KaraCover } from "./Kara";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -50,6 +51,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Toktoo" component={Toktoo} durationInFrames={1800} fps={30} width={1080} height={1920} />
       <Composition id="ToktooCover" component={ToktooCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
       <Composition id="ToktooStory" component={ToktooCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
+      <Composition id="Kara" component={Kara} durationInFrames={1800} fps={30} width={1080} height={1920} />
+      <Composition id="KaraCover" component={KaraCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
+      <Composition id="KaraStory" component={KaraCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
       <Composition id="OkeanStory" component={OkeanStory} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
