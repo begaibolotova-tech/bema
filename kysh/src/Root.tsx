@@ -10,6 +10,7 @@ import { Toktoo, ToktooCover } from "./Toktoo";
 import { Kara, KaraCover } from "./Kara";
 import { Jaryk, JarykCover } from "./Jaryk";
 import { Svet, SvetCover } from "./Svet";
+import { MandarinVideo, MandarinCover } from "./Mandarin";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -62,6 +63,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Svet" component={Svet} durationInFrames={1800} fps={30} width={1080} height={1920} />
       <Composition id="SvetCover" component={SvetCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
       <Composition id="SvetStory" component={SvetCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
+      <Composition id="Mandarin" component={MandarinVideo} durationInFrames={1800} fps={30} width={1080} height={1920} />
+      <Composition id="MandarinCover" component={MandarinCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
+      <Composition id="MandarinStory" component={MandarinCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
       <Composition id="OkeanStory" component={OkeanStory} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
