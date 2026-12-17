@@ -12,6 +12,7 @@ import { Jaryk, JarykCover } from "./Jaryk";
 import { Svet, SvetCover } from "./Svet";
 import { MandarinVideo, MandarinCover } from "./Mandarin";
 import { Orozo, OrozoCover } from "./Orozo";
+import { Kitep, KitepCover } from "./Kitep";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -70,6 +71,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Orozo" component={Orozo} durationInFrames={1800} fps={30} width={1080} height={1920} />
       <Composition id="OrozoCover" component={OrozoCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
       <Composition id="OrozoStory" component={OrozoCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
+      <Composition id="Kitep" component={Kitep} durationInFrames={1800} fps={30} width={1080} height={1920} />
+      <Composition id="KitepCover" component={KitepCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
+      <Composition id="KitepStory" component={KitepCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
       <Composition id="OkeanStory" component={OkeanStory} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
