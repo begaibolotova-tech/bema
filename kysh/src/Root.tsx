@@ -13,6 +13,7 @@ import { Svet, SvetCover } from "./Svet";
 import { MandarinVideo, MandarinCover } from "./Mandarin";
 import { Orozo, OrozoCover } from "./Orozo";
 import { Kitep, KitepCover } from "./Kitep";
+import { Dino, DinoCover } from "./Dino";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -74,6 +75,9 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Kitep" component={Kitep} durationInFrames={1800} fps={30} width={1080} height={1920} />
       <Composition id="KitepCover" component={KitepCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
       <Composition id="KitepStory" component={KitepCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
+      <Composition id="Dino" component={Dino} durationInFrames={1800} fps={30} width={1080} height={1920} />
+      <Composition id="DinoCover" component={DinoCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "cover" as const }} />
+      <Composition id="DinoStory" component={DinoCover} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ variant: "story" as const }} />
       <Composition id="OkeanStory" component={OkeanStory} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
